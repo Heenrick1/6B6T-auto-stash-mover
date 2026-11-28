@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "stash-mover-6b6t",
+  "version": "${version}",
+  "name": "6b6t Stash Mover",
+  "description": "Meteor Client addon that moves a stash from one area to another on 6b6t using /tpa and /kill.",
+  "authors": [
+    "Heenrick"
+  ],
+  "contact": {
+    "sources": "https://github.com/Heenrick1/6B6T-auto-stash-mover"
+  },
+  "icon": "assets/stashmover/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "meteor": [
+      "com.heenrick.stashmover.StashMoverAddon"
+    ]
+  },
+  "custom": {
+    "meteor-client:color": "80,200,120",
+    "modmenu": {
+      "parent": {
+        "id": "meteor-client"
+      }
+    }
+  },
+  "depends": {
+    "java": ">=${jdk_version}",
+    "minecraft": "${minecraft_version}",
+    "meteor-client": "*"
+  }
+}
