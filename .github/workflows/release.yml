@@ -1,10 +1,15 @@
 name: Publish Release
-# Runs when a version tag like v0.1.0 is pushed. Builds the jar and creates a GitHub release
-# using the notes in .github/release-notes/<tag>.md
+# HOW TO MAKE A NEW RELEASE:
+#   1. Change mod-version in gradle/libs.versions.toml (for example to 0.2.0)
+#   2. Add .github/release-notes/v0.2.0.md with the release notes
+#   3. Push to main. This workflow builds the jar and creates the release + tag v0.2.0.
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
+    paths:
+      - '.github/release-notes/**'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -28,6 +33,10 @@ jobs:
           distribution: 'temurin'
           java-version: 25
 
+      - name: Read version
+        id: version
+        run: echo "tag=v$(grep -E '^mod-version' gradle/libs.versions.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+
       - name: Build with Gradle
         run: ./gradlew build
 
@@ -35,9 +44,10 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
-          body_path: .github/release-notes/${{ github.ref_name }}.md
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ steps.version.outputs.tag }} - 6b6t Stash Mover
+          body_path: .github/release-notes/${{ steps.version.outputs.tag }}.md
           make_latest: true
           prerelease: false
           files: |
