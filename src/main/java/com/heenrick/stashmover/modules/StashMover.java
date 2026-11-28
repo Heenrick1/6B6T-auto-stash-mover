@@ -45,6 +45,7 @@ import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.file.Path;
@@ -323,6 +324,103 @@ public class StashMover extends Module {
         String custom = sharedFolder.get().trim();
         if (!custom.isEmpty()) return Path.of(custom);
         return Path.of(System.getProperty("user.home"), "6b6t-stash-mover");
+    }
+
+    // ------------------------------------------------------------------ setup actions (used by the tab and the command)
+
+    public void setCorner(boolean pickup, boolean first, BlockPos pos) {
+        Setting<BlockPos> s = pickup ? (first ? pickupPos1 : pickupPos2) : (first ? dropoffPos1 : dropoffPos2);
+        s.set(pos.immutable());
+        Area area = pickup ? pickupArea() : dropoffArea();
+        info("%s corner %d set to %d, %d, %d.", pickup ? "Pickup" : "Dropoff", first ? 1 : 2, pos.getX(), pos.getY(), pos.getZ());
+        if (area.isSet()) info("%s area is now %s (%d blocks).", pickup ? "Pickup" : "Dropoff", area, area.volume());
+    }
+
+    public void setCornerHere(boolean pickup, boolean first) {
+        if (mc.player == null) return;
+        setCorner(pickup, first, mc.player.blockPosition());
+    }
+
+    public void setEchestFromCrosshair(boolean pickup) {
+        if (mc.player == null || mc.level == null) return;
+        HitResult hit = mc.hitResult;
+        if (!(hit instanceof BlockHitResult bhr) || hit.getType() != HitResult.Type.BLOCK
+            || !(mc.level.getBlockState(bhr.getBlockPos()).getBlock() instanceof EnderChestBlock)) {
+            error("Look at an ender chest first (crosshair on it), then try again.");
+            return;
+        }
+        BlockPos pos = bhr.getBlockPos().immutable();
+        (pickup ? pickupEchest : dropoffEchest).set(pos);
+        info("%s ender chest set to %d, %d, %d.", pickup ? "Pickup" : "Dropoff", pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    public void autoEchests() {
+        pickupEchest.set(BlockPos.ZERO);
+        dropoffEchest.set(BlockPos.ZERO);
+        info("Ender chests will be found automatically.");
+    }
+
+    public void filterHand(boolean add) {
+        if (mc.player == null) return;
+        ItemStack held = mc.player.getMainHandItem();
+        if (held.isEmpty()) {
+            error("Hold the item in your main hand first.");
+            return;
+        }
+        Item item = held.getItem();
+        List<Item> list = new ArrayList<>(filterItems.get());
+        String name = BuiltInRegistries.ITEM.getKey(item).toString();
+        if (add) {
+            if (!list.contains(item)) list.add(item);
+            info("Added %s to the filter list. Filter mode is %s.", name, filterMode.get());
+        } else {
+            list.remove(item);
+            info("Removed %s from the filter list.", name);
+        }
+        filterItems.set(list);
+        if (add && (filterMode.get() == FilterMode.Everything || filterMode.get() == FilterMode.ShulkersOnly)) {
+            info("Tip: the list is only used when filter-mode is Whitelist or Blacklist.");
+        }
+    }
+
+    public void printFilter() {
+        List<Item> list = filterItems.get();
+        info("Filter mode: %s. %d item(s) in the list:", filterMode.get(), list.size());
+        for (Item item : list) info(" - " + BuiltInRegistries.ITEM.getKey(item));
+    }
+
+    public void printScan(boolean pickup) {
+        Area area = pickup ? pickupArea() : dropoffArea();
+        if (!area.isSet()) {
+            error("Set the %s area first.", pickup ? "pickup" : "dropoff");
+            return;
+        }
+        if (mc.level == null) return;
+        List<StashContainer> list = pickup ? scanPickup() : scanDropoff();
+        long doubles = list.stream().filter(c -> c.parts().size() > 1).count();
+        long hoppers = list.stream().filter(StashContainer::hopper).count();
+        long fed = list.stream().filter(StashContainer::fed).count();
+        long drained = list.stream().filter(StashContainer::drained).count();
+        SharedState.Data data = shared().view();
+        long empty = list.stream().filter(c -> data.emptyUntil.containsKey(c.key())).count();
+        long sorted = list.stream().filter(c -> data.dropAssign.containsKey(c.key())).count();
+
+        info("%s area: %d containers found (%d double chests, %d hoppers).", pickup ? "Pickup" : "Dropoff", list.size(), doubles, hoppers);
+        info("%d are filled by a hopper, %d have a hopper under them that drains them.", fed, drained);
+        if (pickup) info("%d already marked empty.", empty);
+        else info("%d already have an item type assigned for sorting.", sorted);
+        info("Only containers in chunks you have loaded are found. They are outlined in the world while 'render' is on.");
+    }
+
+    public void printStatus() {
+        info("Bot is " + (isActive() ? "ON" : "OFF") + ". " + status());
+        info("Pickup: " + (pickupArea().isSet() ? pickupArea() : "not set"));
+        info("Dropoff: " + (dropoffArea().isSet() ? dropoffArea() : "not set"));
+    }
+
+    public void resetShared() {
+        shared().reset();
+        info("Forgot all claimed / empty / sorted containers. Everything will be checked again.");
     }
 
     // ------------------------------------------------------------------ lifecycle

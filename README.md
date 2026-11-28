@@ -101,7 +101,7 @@ Only do this if Option A doesn't work for you.
    * This addon's jar from step 2.
    * (Optional) Baritone: on the Meteor website download page there is a Baritone build that works with Meteor.
 4. Open the Minecraft Launcher, choose the **fabric-loader** profile, and press **Play**.
-5. In game, press **Right Shift** to open the Meteor menu. You should see a category called **Stash Mover** with two modules: **stash-mover** and **tpa-auto-accept**.
+5. In game, press **Right Shift** to open the Meteor menu. At the top, next to **Modules**, **Config** and **Baritone**, there is a tab called **Stash Mover**. All the setup happens in that tab.
 
 > **If you use Baritone**, type these in chat once so it never breaks or places blocks in your stash:
 > ```
@@ -113,7 +113,16 @@ Only do this if Option A doesn't work for you.
 
 ## 4. Set it up in game, step by step
 
-Meteor commands start with a **dot** (`.`), not a slash. They are never sent to the server, so nobody else sees them. You can type `.sm` instead of `.stashmover`.
+**Everything can be done in the `Stash Mover` tab** at the top of the Meteor menu (Right Shift), the same way the Baritone tab works. The tab has:
+
+* **Control**: shows what the bot is doing, plus **Start bot / Stop bot**, **Scan pickup**, **Scan dropoff** and **Reset memory** buttons.
+* **Quick Setup**: buttons such as **"Pickup corner 1 = here"** that save the block you are standing on, **"Pickup ender chest = looking at"**, and **"Add item in hand"** for the filter list.
+* **Stash Mover Settings**: every setting (areas, what to take, ender chest mode, /tpa, multiple bots, hoppers, sorting, timing). You can also type coordinates in here directly.
+* **Tpa Auto Accept**: an on/off button and the settings for the account that waits at the dropoff.
+
+How to use the buttons: walk to the spot in game, press Right Shift, open the **Stash Mover** tab, click the button, then close the menu and walk to the next spot.
+
+If you prefer typing, every step also has a **chat command**. Meteor commands start with a **dot** (`.`), not a slash. They are never sent to the server, so nobody else sees them. You can type `.sm` instead of `.stashmover`. Each step below lists the **tab button** first and the chat command after it.
 
 ### Step 1: Prepare the places
 
@@ -130,8 +139,8 @@ Meteor commands start with a **dot** (`.`), not a slash. They are never sent to 
 
 The area is a box between two corners.
 
-1. Walk to one corner of the old stash and type: `.stashmover pickup pos1`
-2. Walk to the opposite corner and type: `.stashmover pickup pos2`
+1. Walk to one corner of the old stash. In the tab, click **Pickup corner 1 = here** (or type `.stashmover pickup pos1`).
+2. Walk to the opposite corner and click **Pickup corner 2 = here** (or type `.stashmover pickup pos2`).
 
 You'll see a **green box** outlining the area. The box is grown by `extra-height` blocks (3 by default) up and down, so stacked chests are included. You can also type exact coordinates, for example `.stashmover pickup pos1 100 64 -200`.
 
@@ -139,12 +148,14 @@ You'll see a **green box** outlining the area. The box is grown by `extra-height
 
 Same thing at the new stash:
 
-1. `.stashmover dropoff pos1`
-2. `.stashmover dropoff pos2`
+1. Click **Dropoff corner 1 = here** (or type `.stashmover dropoff pos1`).
+2. Click **Dropoff corner 2 = here** (or type `.stashmover dropoff pos2`).
 
 This one is drawn as a **blue box**.
 
 ### Step 4: Choose what to take
+
+In the tab, open **Stash Mover Settings → What To Take** and set **filter-mode**. Clicking **filter-items** opens a searchable list of every item. You can also hold an item and click **Add item in hand** in Quick Setup. With chat commands it works like this:
 
 * Take everything (default): `.stashmover filter everything`
 * Take **only** some items:
@@ -156,11 +167,10 @@ This one is drawn as a **blue box**.
 * Only shulker boxes: `.stashmover filter shulkers`
 * See the list with `.stashmover filter list`, and empty it with `.stashmover filter clear`.
 
-You can also do all of this in the Meteor menu under **stash-mover → What To Take**. Clicking the item list opens a searchable list of all items.
 
 ### Step 5: Choose the ender chest mode
 
-In the Meteor menu, open **stash-mover → Ender Chest → ender-chest-mode**:
+In the tab, open **Stash Mover Settings → Ender Chest → ender-chest-mode**:
 
 | Mode | Carries per trip | If you die during the trip |
 |---|---|---|
@@ -168,31 +178,31 @@ In the Meteor menu, open **stash-mover → Ender Chest → ender-chest-mode**:
 | **Single** | 27 stacks, **only** in the ender chest | **Nothing is lost**, because the ender chest is safe |
 | **Double** (default) | 27 in the ender chest **+** 36 in the inventory = **63 stacks** | Only the inventory part drops |
 
-The bot finds the closest ender chest near each area by itself. To pick a specific one, look at it and type `.stashmover echest pickup` (or `dropoff`).
+The bot finds the closest ender chest near each area by itself. To pick a specific one, look at it and click **Pickup ender chest = looking at** (or **Dropoff …**), or type `.stashmover echest pickup` / `dropoff`.
 
 > Tip: moving **full shulker boxes** is the fastest, because every shulker holds 27 stacks inside it. With Double mode, one trip can carry 63 shulkers.
 
 ### Step 6: Set who accepts the /tpa
 
-In **stash-mover → Travel**, set **tpa-target** to the exact name of the friend/alt at the dropoff.
+In the tab, open **Stash Mover Settings → Travel** and set **tpa-target** to the exact name of the friend/alt at the dropoff.
 
 ### Step 7: Set up the account at the dropoff
 
 On the friend/alt account (a second Minecraft window with the addon installed, or a friend who installs it):
 
-1. Open the Meteor menu and find **tpa-auto-accept**.
+1. Open the Meteor menu, go to the **Stash Mover** tab and open the **Tpa Auto Accept** section at the bottom.
 2. In **bot-names**, add the name of every bot account.
 3. Check **accept-command**. It is `/tpy {player}` by default. If 6b6t uses `/tpaccept`, change it to `/tpaccept {player}`.
-4. Turn **tpa-auto-accept** on and leave that account standing in the dropoff area.
+4. Click **Turn Tpa Auto Accept ON** and leave that account standing in the dropoff area.
 
 If your friend is a real person, they can just accept by hand instead.
 
 ### Step 8: Check, then start
 
-1. Stand in the pickup area and type `.stashmover scan`. It tells you how many containers it found, and how many have hoppers.
-2. Type `.stashmover start`, or turn on **stash-mover** in the Meteor menu.
-3. Type `.stashmover status` at any time to see what it is doing.
-4. Type `.stashmover stop` to stop it.
+1. Stand in the pickup area and click **Scan pickup** (or type `.stashmover scan`). It tells you in chat how many containers it found, and how many have hoppers.
+2. Click **Start bot** (or type `.stashmover start`).
+3. The **Control** section shows what it is doing (or type `.stashmover status`).
+4. Click **Stop bot** (or type `.stashmover stop`) to stop it.
 
 You must be **standing in (or near) the pickup or dropoff area** when you start it.
 
@@ -298,7 +308,7 @@ All bots can `/tpa` to the same friend. Add all of them to **tpa-auto-accept →
 
 | Problem | What to do |
 |---|---|
-| The **Stash Mover** category isn't in the Meteor menu | The addon jar isn't in `mods`, or it is for a different Minecraft version than your Meteor. |
+| The **Stash Mover** tab isn't in the Meteor menu | The addon jar isn't in `mods`, or it is for a different Minecraft version than your Meteor. |
 | Game crashes at start | Make sure the Meteor, Fabric and addon versions are for the same Minecraft version. |
 | "Stand inside (or close to) the pickup or dropoff area" | Walk into one of the boxes before you start it. |
 | `/tpa` keeps timing out | Check that `tpa-target` is spelled exactly right, the friend is online, and Tpa Auto Accept uses the correct accept command. |
@@ -341,6 +351,7 @@ Ideas to make it better, roughly from most to least useful:
 * Code layout:
   * `modules/StashMover.java`: the bot (a state machine run every game tick).
   * `modules/TpaAutoAccept.java`: auto-accepts `/tpa` on the dropoff account.
+  * `gui/StashMoverTab.java`: the **Stash Mover** tab in the Meteor menu.
   * `commands/StashMoverCommand.java`: the `.stashmover` command.
   * `util/ContainerScanner.java`: finds containers, joins double chests, detects hoppers.
   * `util/SharedState.java`: the shared JSON file with OS file locking for multiple bots.
