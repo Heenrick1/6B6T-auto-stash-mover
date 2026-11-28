@@ -56,9 +56,9 @@ A `.jar` file is the mod file that goes into Minecraft. There are two ways to ge
 
 GitHub builds the jar for you every time the code changes.
 
-1. Open the repo page: <https://github.com/Heenrick1/6B6T-auto-stash-mover>
-2. On the right side, click **Releases**, then open **"Dev Build (download the jar below)"**.
-3. Under **Assets**, click the file ending in **`.jar`** (something like `6b6t-stash-mover-0.1.0.jar`). Ignore the "Source code" files.
+1. Open the latest release: <https://github.com/Heenrick1/6B6T-auto-stash-mover/releases/latest>
+2. Under **Assets**, click the file ending in **`.jar`** (something like `6b6t-stash-mover-0.1.0.jar`). Ignore the "Source code" files.
+3. Want the very newest (untested) changes instead? Use the **"Dev Build"** release on the [Releases page](https://github.com/Heenrick1/6B6T-auto-stash-mover/releases). It is rebuilt every time the code changes.
 
 If there is no release yet, click the **Actions** tab at the top of the repo. If the newest run has a red ❌, the build failed. Ask for help and include the error shown there.
 
@@ -358,3 +358,4 @@ Ideas to make it better, roughly from most to least useful:
   * `util/Walker.java`: Baritone if present, otherwise straight-line walking.
 * **Updating to a new Minecraft version:** copy the version numbers in `gradle/libs.versions.toml` from the latest [meteor-addon-template](https://github.com/MeteorDevelopment/meteor-addon-template/blob/master/gradle/libs.versions.toml), push, and check that the GitHub Action still builds.
 * Build: `./gradlew build` (needs JDK 25). The jar is in `build/libs/`.
+* **Making a release:** raise `mod-version` in `gradle/libs.versions.toml`, add `.github/release-notes/v<version>.md`, and push to `main`. The *Publish Release* action builds the jar and creates the release and tag.
